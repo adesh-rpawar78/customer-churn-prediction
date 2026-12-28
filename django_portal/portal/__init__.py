@@ -1,0 +1,1 @@
+"""Django portal project package."""
