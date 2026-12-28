@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Churn Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f3f5f8;
+      color: #1f2937;
+      margin: 0;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .brand { display: flex; align-items: baseline; gap: 14px; }
+    .brand h1 { font-size: 20px; margin: 0; color: #111827; }
+    .brand a { font-size: 13px; color: #2563eb; text-decoration: none; }
+    .brand a:hover { text-decoration: underline; }
+    .user-area { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #374151; }
+    .btn-logout {
+      padding: 6px 14px;
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-logout:hover { background: #f9fafb; border-color: #9ca3af; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .stat-label { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #111827; line-height: 1.1; }
+    .stat-value.high { color: #dc2626; }
+    .stat-value.medium { color: #d97706; }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .panel h2 { font-size: 16px; margin: 0 0 14px; color: #111827; }
+
+    .result-box {
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      font-size: 14px;
+    }
+    .result-box.High { border-color: #fecaca; background: #fef2f2; }
+    .result-box.Medium { border-color: #fde68a; background: #fffbeb; }
+    .result-box.Low { border-color: #bbf7d0; background: #f0fdf4; }
+    .result-box.error { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+    .result-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .result-action { color: #374151; font-size: 13px; }
+
+    form.predict {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 13px; font-weight: 500; color: #374151; }
+    .field input, .field select {
+      padding: 9px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #111827;
+      background: #ffffff;
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .btn-primary {
+      grid-column: span 3;
+      margin-top: 4px;
+      padding: 11px 16px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f9fafb;
+      color: #4b5563;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #f3f4f6;
+      color: #1f2937;
+    }
+    tbody tr:hover { background: #f9fafb; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.High { background: #fee2e2; color: #b91c1c; }
+    .badge.Medium { background: #fef3c7; color: #b45309; }
+    .badge.Low { background: #dcfce7; color: #15803d; }
+
+    @media (max-width: 720px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      form.predict { grid-template-columns: 1fr; }
+      .btn-primary { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Churn Portal</h1>
+        <a href="/admin/">Admin</a>
+      </div>
+      <div class="user-area">
+        <span>Signed in as <strong>{{ request.user.username }}</strong></span>
+        <form method="post" action="{% url 'logout' %}" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="btn-logout">Logout</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Predictions</div>
+        <div class="stat-value">{{ summary.total_predictions }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">High Risk</div>
+        <div class="stat-value high">{{ summary.risk_tiers.High }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Medium Risk</div>
+        <div class="stat-value medium">{{ summary.risk_tiers.Medium }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Probability</div>
+        <div class="stat-value">{{ summary.avg_churn_probability|floatformat:2 }}</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Predict Customer Churn</h2>
+      {% if error %}
+        <div class="result-box error">{{ error }}</div>
+      {% endif %}
+      {% if result %}
+        <div class="result-box {{ result.risk_tier }}">
+          <div class="result-top">
+            <strong>{{ result.customer_id }}</strong>
+            <span>Churn probability: <strong>{{ result.churn_probability|floatformat:3 }}</strong></span>
+            <span class="badge {{ result.risk_tier }}">{{ result.risk_tier }} Risk</span>
+            <span style="color:#6b7280; font-size:13px;">Model: {{ result.model_name }}</span>
+          </div>
+          <div class="result-action">Suggested action: {{ result.recommended_action }}</div>
+        </div>
+      {% endif %}
+
+      <form method="post" class="predict">
+        {% csrf_token %}
+        <div class="field">
+          <label for="customer_id">Customer ID</label>
+          <input id="customer_id" name="customer_id" value="DJANGO-101" />
+        </div>
+        <div class="field">
+          <label for="tenure">Tenure (months)</label>
+          <input id="tenure" type="number" name="tenure" value="6" min="0" max="120" />
+        </div>
+        <div class="field">
+          <label for="MonthlyCharges">Monthly Charges ($)</label>
+          <input id="MonthlyCharges" type="number" step="0.01" name="MonthlyCharges" value="84.5" />
+        </div>
+        <div class="field">
+          <label for="Contract">Contract</label>
+          <select id="Contract" name="Contract">
+            <option>Month-to-month</option><option>One year</option><option>Two year</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="InternetService">Internet Service</label>
+          <select id="InternetService" name="InternetService">
+            <option>Fiber optic</option><option>DSL</option><option>No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="PaymentMethod">Payment Method</label>
+          <select id="PaymentMethod" name="PaymentMethod">
+            <option>Electronic check</option><option>Mailed check</option>
+            <option>Bank transfer (automatic)</option><option>Credit card (automatic)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="OnlineSecurity">Online Security</label>
+          <select id="OnlineSecurity" name="OnlineSecurity"><option>No</option><option>Yes</option></select>
+        </div>
+        <div class="field">
+          <label for="TechSupport">Tech Support</label>
+          <select id="TechSupport" name="TechSupport"><option>No</option><option>Yes</option></select>
+        </div>
+        <div class="field">
+          <label for="SeniorCitizen">Senior Citizen</label>
+          <select id="SeniorCitizen" name="SeniorCitizen"><option value="0">No</option><option value="1">Yes</option></select>
+        </div>
+        <button type="submit" class="btn-primary">Run Prediction</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Recent Predictions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Contract</th>
+              <th>Tenure</th>
+              <th>Monthly ($)</th>
+              <th>Probability</th>
+              <th>Risk</th>
+              <th>Model</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in predictions %}
+            <tr>
+              <td><strong>{{ p.customer_id }}</strong></td>
+              <td>{{ p.contract }}</td>
+              <td>{{ p.tenure|floatformat:0 }} mo</td>
+              <td>${{ p.monthly_charges|floatformat:2 }}</td>
+              <td>{{ p.churn_probability|floatformat:3 }}</td>
+              <td><span class="badge {{ p.risk_tier }}">{{ p.risk_tier }}</span></td>
+              <td>{{ p.model_name }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" style="color:#6b7280; text-align:center; padding:20px;">No predictions yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

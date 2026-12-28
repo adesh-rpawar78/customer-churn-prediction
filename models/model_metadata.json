@@ -1,0 +1,171 @@
+{
+  "best_model": "SoftVoting",
+  "best_metrics": {
+    "accuracy": 0.7913,
+    "precision": 0.5926,
+    "recall": 0.6845,
+    "f1": 0.6352,
+    "roc_auc": 0.848,
+    "pr_auc": 0.6617,
+    "tn": 859,
+    "fp": 176,
+    "fn": 118,
+    "tp": 256
+  },
+  "best_threshold": 0.5,
+  "dataset_rows": 7043,
+  "churn_rate": 0.2654,
+  "leaderboard": [
+    {
+      "model_name": "SoftVoting",
+      "metrics": {
+        "accuracy": 0.7913,
+        "precision": 0.5926,
+        "recall": 0.6845,
+        "f1": 0.6352,
+        "roc_auc": 0.848,
+        "pr_auc": 0.6617,
+        "tn": 859,
+        "fp": 176,
+        "fn": 118,
+        "tp": 256
+      },
+      "best_threshold": 0.5,
+      "is_best": true
+    },
+    {
+      "model_name": "StackingClassifier",
+      "metrics": {
+        "accuracy": 0.8084,
+        "precision": 0.6625,
+        "recall": 0.5668,
+        "f1": 0.611,
+        "roc_auc": 0.848,
+        "pr_auc": 0.6592,
+        "tn": 927,
+        "fp": 108,
+        "fn": 162,
+        "tp": 212
+      },
+      "best_threshold": 0.4,
+      "is_best": false
+    },
+    {
+      "model_name": "XGBoost",
+      "metrics": {
+        "accuracy": 0.7991,
+        "precision": 0.6585,
+        "recall": 0.5053,
+        "f1": 0.5719,
+        "roc_auc": 0.8459,
+        "pr_auc": 0.6588,
+        "tn": 937,
+        "fp": 98,
+        "fn": 185,
+        "tp": 189
+      },
+      "best_threshold": 0.35,
+      "is_best": false
+    },
+    {
+      "model_name": "LogisticRegression",
+      "metrics": {
+        "accuracy": 0.7402,
+        "precision": 0.5068,
+        "recall": 0.8021,
+        "f1": 0.6211,
+        "roc_auc": 0.8455,
+        "pr_auc": 0.6537,
+        "tn": 743,
+        "fp": 292,
+        "fn": 74,
+        "tp": 300
+      },
+      "best_threshold": 0.56,
+      "is_best": false
+    },
+    {
+      "model_name": "RandomForest",
+      "metrics": {
+        "accuracy": 0.7573,
+        "precision": 0.5285,
+        "recall": 0.7941,
+        "f1": 0.6346,
+        "roc_auc": 0.8439,
+        "pr_auc": 0.6565,
+        "tn": 770,
+        "fp": 265,
+        "fn": 77,
+        "tp": 297
+      },
+      "best_threshold": 0.51,
+      "is_best": false
+    }
+  ],
+  "shap": {
+    "explainer_model": "XGBClassifier",
+    "summary_plot": "/Users/aadeshpawar/Desktop/workspace/customer-churn-prediction/models/shap_summary.png",
+    "top_features": [
+      {
+        "feature": "Contract_Month-to-month",
+        "mean_abs_shap": 0.635
+      },
+      {
+        "feature": "tenure",
+        "mean_abs_shap": 0.4254
+      },
+      {
+        "feature": "OnlineSecurity_No",
+        "mean_abs_shap": 0.2214
+      },
+      {
+        "feature": "avg_monthly_charge",
+        "mean_abs_shap": 0.2023
+      },
+      {
+        "feature": "Contract_Two year",
+        "mean_abs_shap": 0.1631
+      },
+      {
+        "feature": "PaymentMethod_Electronic check",
+        "mean_abs_shap": 0.1631
+      },
+      {
+        "feature": "MonthlyCharges",
+        "mean_abs_shap": 0.1388
+      },
+      {
+        "feature": "has_fiber_no_support",
+        "mean_abs_shap": 0.1385
+      },
+      {
+        "feature": "TotalCharges",
+        "mean_abs_shap": 0.1333
+      },
+      {
+        "feature": "InternetService_Fiber optic",
+        "mean_abs_shap": 0.1292
+      },
+      {
+        "feature": "charge_ratio",
+        "mean_abs_shap": 0.1272
+      },
+      {
+        "feature": "TechSupport_No",
+        "mean_abs_shap": 0.113
+      },
+      {
+        "feature": "PaperlessBilling_No",
+        "mean_abs_shap": 0.1055
+      },
+      {
+        "feature": "MultipleLines_No",
+        "mean_abs_shap": 0.0953
+      },
+      {
+        "feature": "OnlineBackup_No",
+        "mean_abs_shap": 0.0772
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+services:
+  api:
+    image: customer-churn-prediction:latest
+    build: .
+    pull_policy: build
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+
+  dashboard:
+    image: customer-churn-prediction:latest
+    pull_policy: never
+    command: streamlit run dashboard/app.py --server.address=0.0.0.0 --server.port=8501
+    ports:
+      - "8501:8501"
+    environment:
+      - API_URL=http://api:8000
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    depends_on:
+      - api
+
+  mlflow:
+    image: customer-churn-prediction:latest
+    pull_policy: never
+    command: mlflow ui --backend-store-uri sqlite:///data/mlruns.db --host 0.0.0.0 --port 5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./mlartifacts:/app/mlartifacts
+    depends_on:
+      - api
+
+  django:
+    image: customer-churn-prediction:latest
+    pull_policy: never
+    working_dir: /app/django_portal
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8080"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    depends_on:
+      - api
