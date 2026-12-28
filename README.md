@@ -1,5 +1,8 @@
 # Telco Customer Churn Prediction
 
+<img width="1600" height="851" alt="c" src="https://github.com/user-attachments/assets/cb41d04f-a1a9-44d8-9362-c2d61398b530" />
+
+
 ## Problem Statement
 
 Telecom companies lose significant revenue when customers cancel their subscriptions (customer churn). Acquiring a new customer costs much more than retaining an existing one, yet businesses often only realize a customer is unhappy after they leave. Without a way to spot at-risk customers early and understand why they are leaving, retention teams cannot take timely action.
