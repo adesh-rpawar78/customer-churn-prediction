@@ -1,11 +1,18 @@
-<<<<<<< HEAD
-# customer-churn-prediction
-=======
 # Telco Customer Churn Prediction
 
-ML project that predicts telecom customer churn using the IBM Telco Customer Churn dataset.
+## Problem Statement
 
-It compares Logistic Regression, Random Forest, XGBoost, Soft Voting, and Stacking classifiers, logs runs to MLflow, saves predictions to SQLite, checks basic feature drift with PSI, and serves results via FastAPI, Streamlit, and Django.
+Telecom companies lose significant revenue when customers cancel their subscriptions (customer churn). Acquiring a new customer costs much more than retaining an existing one, yet businesses often only realize a customer is unhappy after they leave. Without a way to spot at-risk customers early and understand why they are leaving, retention teams cannot take timely action.
+
+## Aim
+
+Build an end-to-end machine learning system on the IBM Telco Customer Churn dataset (`7,043` rows, `26.5%` churn rate) that:
+
+- Predicts each customer's churn probability using ensemble learning (Logistic Regression, Random Forest, XGBoost, Soft Voting, and Stacking)
+- Groups customers into Low / Medium / High risk tiers with a suggested retention action
+- Explains the key drivers behind each prediction using SHAP
+- Tracks experiments in MLflow, logs predictions to SQL, and monitors feature drift with PSI
+- Serves predictions via FastAPI, Streamlit, and a Django portal with login/logout authentication
 
 ## Stack
 
@@ -16,6 +23,28 @@ It compares Logistic Regression, Random Forest, XGBoost, Soft Voting, and Stacki
 - Streamlit (dashboard)
 - Django (portal with login/logout/register and admin)
 - Docker / Docker Compose
+
+## Results
+
+Evaluated on the 20% stratified test split (`1,409` rows):
+
+| Model | ROC-AUC | PR-AUC | F1 | Precision | Recall | Accuracy |
+|---|---:|---:|---:|---:|---:|---:|
+| **SoftVoting** *(best)* | **0.8480** | 0.6617 | 0.6352 | 0.5926 | 0.6845 | 0.7913 |
+| StackingClassifier | 0.8480 | 0.6592 | 0.6110 | 0.6625 | 0.5668 | 0.8084 |
+| XGBoost | 0.8459 | 0.6588 | 0.5719 | 0.6585 | 0.5053 | 0.7991 |
+| LogisticRegression | 0.8455 | 0.6537 | 0.6211 | 0.5068 | 0.8021 | 0.7402 |
+| RandomForest | 0.8439 | 0.6565 | 0.6346 | 0.5285 | 0.7941 | 0.7573 |
+
+### Top Churn Drivers (SHAP)
+
+- `Contract_Month-to-month` (`0.635`)
+- `tenure` (`0.425`)
+- `OnlineSecurity_No` (`0.221`)
+- `avg_monthly_charge` (`0.202`, engineered)
+- `Contract_Two year` (`0.163`)
+- `PaymentMethod_Electronic check` (`0.163`)
+- `has_fiber_no_support` (`0.139`, engineered)
 
 ## Layout
 
@@ -44,52 +73,4 @@ On macOS, XGBoost needs `libomp`:
 brew install libomp
 ```
 
-Train models and run tests:
 
-```bash
-python -m src.train --fast    # drop --fast for wider tuning
-pytest -v
-```
-
-The first training run downloads the IBM Telco CSV into `data/`. If you are offline, it generates synthetic data with the same columns so training still runs.
-
-Start any of the apps:
-
-```bash
-# FastAPI (docs at http://localhost:8000/docs)
-uvicorn api.main:app --reload --port 8000
-
-# Streamlit (http://localhost:8501)
-streamlit run dashboard/app.py
-
-# MLflow UI (http://localhost:5000)
-mlflow ui --backend-store-uri sqlite:///data/mlruns.db --port 5000
-
-# Django portal (http://localhost:8080)
-cd django_portal && python manage.py migrate && python manage.py runserver 8080
-```
-
-Or with Docker:
-
-```bash
-docker compose build api && docker compose up
-```
-
-## Sample API Call
-
-```bash
-curl -X POST http://localhost:8000/predict \
-  -H "Content-Type: application/json" \
-  -d '{
-    "customerID": "CUST-9001",
-    "tenure": 4,
-    "Contract": "Month-to-month",
-    "InternetService": "Fiber optic",
-    "PaymentMethod": "Electronic check",
-    "OnlineSecurity": "No",
-    "TechSupport": "No",
-    "MonthlyCharges": 89.5,
-    "TotalCharges": 358.0
-  }'
-```
->>>>>>> feature/customer-churn-prediction
